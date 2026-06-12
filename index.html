@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PT. HANUKA | Modern Financial & Inventory Analytics</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="logo-brand">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-chart-line-up-down"></i>
+                    </div>
+                    <h2>Fin<span>Lyft</span></h2>
+                </div>
+                <button class="sidebar-toggle" id="sidebar-collapse-btn" title="Collapse Sidebar">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" data-target="dashboard">
+                    <i class="fa-solid fa-square-poll-vertical"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" data-target="salaries">
+                    <i class="fa-solid fa-money-check-dollar"></i>
+                    <span>Gaji Karyawan</span>
+                </a>
+                <a href="#" class="menu-item" data-target="goods-in">
+                    <i class="fa-solid fa-circle-arrow-down"></i>
+                    <span>Barang Masuk</span>
+                </a>
+                <a href="#" class="menu-item" data-target="goods-out">
+                    <i class="fa-solid fa-circle-arrow-up"></i>
+                    <span>Barang Keluar</span>
+                </a>
+                <a href="#" class="menu-item" data-target="stock">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span>Stok Barang</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">Admin</span>
+                        <span class="user-role">Super Admin</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="menu-toggle-btn" id="sidebar-mobile-toggle" title="Menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="header-title-area">
+                        <h1 id="page-title">Dashboard Overview</h1>
+                        <p class="text-muted" id="page-subtitle">Analisis keuangan dan performa stok real-time.</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <div class="date-badge">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span id="current-date">Kamis, 4 Juni 2026</span>
+                    </div>
+                    <button class="btn btn-primary btn-glow" id="btn-export-csv">
+                        <i class="fa-solid fa-download"></i> Export CSV
+                    </button>
+                    <button class="btn btn-outline" id="btn-reset-data" title="Reset ke Data Bawaan">
+                        <i class="fa-solid fa-arrows-rotate"></i> Reset
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="content-view active-view">
+                <!-- Summary Stats Widgets -->
+                <div class="stats-grid">
+                    <div class="stat-card inflow-glow">
+                        <div class="card-icon inflow">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
+                        <div class="card-data">
+                            <h3>Total Pemasukan</h3>
+                            <p class="stat-value" id="stat-total-inflow">Rp 0</p>
+                            <span class="stat-trend trend-up">
+                                <i class="fa-solid fa-circle-arrow-up"></i> Dari Barang Masuk
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card outflow-glow">
+                        <div class="card-icon outflow">
+                            <i class="fa-solid fa-arrow-trend-down"></i>
+                        </div>
+                        <div class="card-data">
+                            <h3>Total Pengeluaran</h3>
+                            <p class="stat-value" id="stat-total-outflow">Rp 0</p>
+                            <span class="stat-trend trend-down">
+                                <i class="fa-solid fa-circle-arrow-down"></i> Dari Barang Keluar & Gaji
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card salary-glow">
+                        <div class="card-icon salary">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div class="card-data">
+                            <h3>Biaya Gaji</h3>
+                            <p class="stat-value" id="stat-total-salary">Rp 0</p>
+                            <span class="stat-trend trend-salary">
+                                <i class="fa-solid fa-users"></i> Pengeluaran Karyawan
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card balance-glow">
+                        <div class="card-icon balance">
+                            <i class="fa-solid fa-scale-balanced"></i>
+                        </div>
+                        <div class="card-data">
+                            <h3>Saldo Bersih</h3>
+                            <p class="stat-value" id="stat-net-balance">Rp 0</p>
+                            <span class="stat-trend trend-balance" id="stat-net-balance-status">
+                                Profit Bersih
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Analytics -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Tren Keuangan Bulanan</h3>
+                            <span class="text-muted">Pemasukan vs Pengeluaran</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="financialTrendChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Alokasi Biaya & Transaksi</h3>
+                            <span class="text-muted">Distribusi Kategori Keuangan</span>
+                        </div>
+                        <div class="chart-container-doughnut">
+                            <canvas id="financialDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Lists View -->
+                <div class="dashboard-tables-grid">
+                    <!-- Recent Inflow -->
+                    <div class="table-card">
+                        <div class="table-card-header">
+                            <h3>Barang Masuk Terbaru</h3>
+                            <button class="btn btn-sm btn-outline nav-shortcut" data-target="goods-in">Lihat Semua</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="dashboard-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Nama Barang</th>
+                                        <th>Supplier</th>
+                                        <th>Total Biaya</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-goods-in-tbody">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Recent Outflow -->
+                    <div class="table-card">
+                        <div class="table-card-header">
+                            <h3>Barang Keluar Terbaru</h3>
+                            <button class="btn btn-sm btn-outline nav-shortcut" data-target="goods-out">Lihat Semua</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="dashboard-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tanggal</th>
+                                        <th>Nama Barang</th>
+                                        <th>Pelanggan</th>
+                                        <th>Total Nilai</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-goods-out-tbody">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gaji Karyawan View -->
+            <section id="view-salaries" class="content-view">
+                <div class="view-header-row">
+                    <div class="search-filter-box">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="salary-search" placeholder="Cari nama karyawan...">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="btn-add-salary">
+                        <i class="fa-solid fa-plus"></i> Tambah Pembayaran Gaji
+                    </button>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-sort="id" data-table="salaries">ID Pembayaran</th>
+                                    <th data-sort="date" data-table="salaries">Tanggal</th>
+                                    <th data-sort="employee" data-table="salaries">Nama Karyawan</th>
+                                    <th data-sort="role" data-table="salaries">Jabatan</th>
+                                    <th data-sort="basic" data-table="salaries">Gaji Pokok</th>
+                                    <th data-sort="allowance" data-table="salaries">Tunjangan</th>
+                                    <th data-sort="deduction" data-table="salaries">Potongan</th>
+                                    <th data-sort="total" data-table="salaries">Total Diterima</th>
+                                    <th data-sort="status" data-table="salaries">Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salary-tbody">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Barang Masuk View -->
+            <section id="view-goods-in" class="content-view">
+                <div class="view-header-row">
+                    <div class="search-filter-box">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="goods-in-search" placeholder="Cari barang masuk...">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="btn-add-goods-in">
+                        <i class="fa-solid fa-plus"></i> Tambah Barang Masuk
+                    </button>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-sort="id" data-table="goodsIn">ID Transaksi</th>
+                                    <th data-sort="date" data-table="goodsIn">Tanggal</th>
+                                    <th data-sort="code" data-table="goodsIn">Kode Barang</th>
+                                    <th data-sort="name" data-table="goodsIn">Nama Barang</th>
+                                    <th data-sort="category" data-table="goodsIn">Kategori</th>
+                                    <th data-sort="qty" data-table="goodsIn">Jumlah (Qty)</th>
+                                    <th data-sort="price" data-table="goodsIn">Harga Beli</th>
+                                    <th data-sort="total" data-table="goodsIn">Total Pengeluaran</th>
+                                    <th data-sort="supplier" data-table="goodsIn">Supplier</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="goods-in-tbody">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Barang Keluar View -->
+            <section id="view-goods-out" class="content-view">
+                <div class="view-header-row">
+                    <div class="search-filter-box">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="goods-out-search" placeholder="Cari barang keluar...">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="btn-add-goods-out">
+                        <i class="fa-solid fa-plus"></i> Tambah Barang Keluar
+                    </button>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-sort="id" data-table="goodsOut">ID Transaksi</th>
+                                    <th data-sort="date" data-table="goodsOut">Tanggal</th>
+                                    <th data-sort="code" data-table="goodsOut">Kode Barang</th>
+                                    <th data-sort="name" data-table="goodsOut">Nama Barang</th>
+                                    <th data-sort="category" data-table="goodsOut">Kategori</th>
+                                    <th data-sort="qty" data-table="goodsOut">Jumlah (Qty)</th>
+                                    <th data-sort="price" data-table="goodsOut">Harga Jual</th>
+                                    <th data-sort="total" data-table="goodsOut">Total Pendapatan</th>
+                                    <th data-sort="customer" data-table="goodsOut">Pelanggan</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="goods-out-tbody">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stok Barang View (Dynamic Stock from Inflow - Outflow) -->
+            <section id="view-stock" class="content-view">
+                <div class="view-header-row">
+                    <div class="search-filter-box">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="stock-search" placeholder="Cari kode atau nama barang...">
+                        </div>
+                    </div>
+                    <div class="stock-alerts">
+                        <span class="badge badge-warning" id="low-stock-counter"><i class="fa-solid fa-triangle-exclamation"></i> 0 Barang Stok Rendah</span>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-sort="code" data-table="stock">Kode Barang</th>
+                                    <th data-sort="name" data-table="stock">Nama Barang</th>
+                                    <th data-sort="category" data-table="stock">Kategori</th>
+                                    <th data-sort="stockIn" data-table="stock">Stok Masuk</th>
+                                    <th data-sort="stockOut" data-table="stock">Stok Keluar</th>
+                                    <th data-sort="stockEnd" data-table="stock">Stok Akhir</th>
+                                    <th data-sort="avgBuyPrice" data-table="stock">Harga Beli Rata-rata</th>
+                                    <th data-sort="lastSellPrice" data-table="stock">Harga Jual Terakhir</th>
+                                    <th data-sort="status" data-table="stock">Status Stok</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stock-tbody">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL FORMS -->
+    
+    <!-- Modal Gaji -->
+    <div class="modal-overlay" id="modal-salary">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-salary-title">Tambah Pembayaran Gaji</h3>
+                <button class="modal-close" id="modal-salary-close">&times;</button>
+            </div>
+            <form id="form-salary">
+                <input type="hidden" id="salary-id">
+                <div class="form-grid">
+                    <div class="form-group col-12">
+                        <label for="salary-employee">Nama Karyawan</label>
+                        <input type="text" id="salary-employee" required placeholder="Contoh: Budi Santoso">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="salary-role">Jabatan</label>
+                        <select id="salary-role" required>
+                            <option value="Staff Gudang">Staff Gudang</option>
+                            <option value="Admin Keuangan">Admin Keuangan</option>
+                            <option value="Manager Operasional">Manager Operasional</option>
+                            <option value="Kurir / Driver">Kurir / Driver</option>
+                            <option value="Staff Pemasaran">Staff Pemasaran</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="salary-date">Tanggal Transaksi</label>
+                        <input type="date" id="salary-date" required>
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="salary-basic">Gaji Pokok (Rp)</label>
+                        <input type="number" id="salary-basic" min="0" required placeholder="4000000">
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="salary-allowance">Tunjangan (Rp)</label>
+                        <input type="number" id="salary-allowance" min="0" value="0" placeholder="500000">
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="salary-deduction">Potongan (Rp)</label>
+                        <input type="number" id="salary-deduction" min="0" value="0" placeholder="100000">
+                    </div>
+                    <div class="form-group col-12">
+                        <label for="salary-status">Status Pembayaran</label>
+                        <select id="salary-status" required>
+                            <option value="Paid">Lunas (Paid)</option>
+                            <option value="Pending">Tertunda (Pending)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" id="btn-cancel-salary">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Barang Masuk -->
+    <div class="modal-overlay" id="modal-goods-in">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-goods-in-title">Tambah Transaksi Barang Masuk</h3>
+                <button class="modal-close" id="modal-goods-in-close">&times;</button>
+            </div>
+            <form id="form-goods-in">
+                <input type="hidden" id="goods-in-id">
+                <div class="form-grid">
+                    <div class="form-group col-6">
+                        <label for="goods-in-code">Kode Barang</label>
+                        <input type="text" id="goods-in-code" required placeholder="Contoh: BRG-001">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="goods-in-name">Nama Barang</label>
+                        <input type="text" id="goods-in-name" required placeholder="Contoh: Kertas A4">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="goods-in-category">Kategori</label>
+                        <select id="goods-in-category" required>
+                            <option value="Elektronik">Elektronik</option>
+                            <option value="Peralatan Kantor">Peralatan Kantor</option>
+                            <option value="Bahan Baku">Bahan Baku</option>
+                            <option value="Suku Cadang">Suku Cadang</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="goods-in-date">Tanggal Masuk</label>
+                        <input type="date" id="goods-in-date" required>
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="goods-in-qty">Jumlah (Qty)</label>
+                        <input type="number" id="goods-in-qty" min="1" required placeholder="50">
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="goods-in-price">Harga Beli per Unit (Rp)</label>
+                        <input type="number" id="goods-in-price" min="0" required placeholder="50000">
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="goods-in-supplier">Supplier</label>
+                        <input type="text" id="goods-in-supplier" required placeholder="Contoh: PT Sumber Makmur">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" id="btn-cancel-goods-in">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Barang Keluar -->
+    <div class="modal-overlay" id="modal-goods-out">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-goods-out-title">Tambah Transaksi Barang Keluar</h3>
+                <button class="modal-close" id="modal-goods-out-close">&times;</button>
+            </div>
+            <form id="form-goods-out">
+                <input type="hidden" id="goods-out-id">
+                <div class="form-grid">
+                    <div class="form-group col-6">
+                        <label for="goods-out-code">Kode Barang / Cari</label>
+                        <select id="goods-out-code" required>
+                            <option value="" disabled selected>Pilih Barang (Dari Stok)</option>
+                            <!-- Dynamically loaded from items in stock -->
+                        </select>
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="goods-out-name">Nama Barang</label>
+                        <input type="text" id="goods-out-name" readonly placeholder="Akan terisi otomatis" class="readonly-input">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="goods-out-category">Kategori</label>
+                        <input type="text" id="goods-out-category" readonly placeholder="Akan terisi otomatis" class="readonly-input">
+                    </div>
+                    <div class="form-group col-6">
+                        <label for="goods-out-date">Tanggal Keluar</label>
+                        <input type="date" id="goods-out-date" required>
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="goods-out-qty">Jumlah (Qty) <span id="max-stock-indicator" class="info-label"></span></label>
+                        <input type="number" id="goods-out-qty" min="1" required placeholder="10">
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="goods-out-price">Harga Jual per Unit (Rp)</label>
+                        <input type="number" id="goods-out-price" min="0" required placeholder="75000">
+                    </div>
+                    <div class="form-group col-4">
+                        <label for="goods-out-customer">Pelanggan (Customer)</label>
+                        <input type="text" id="goods-out-customer" required placeholder="Contoh: Toko Berkah Jaya">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" id="btn-cancel-goods-out">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div class="notification-container" id="notification-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
